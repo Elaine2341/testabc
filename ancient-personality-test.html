@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#fffaf5" />
+  <title>测一测｜你的灵魂对应哪位古代人物</title>
+  <style>
+    :root {
+      --bg: #fffaf5;
+      --paper: rgba(255,255,255,.84);
+      --ink: #2c2a35;
+      --muted: #837d8f;
+      --primary: #7f75dd;
+      --primary-dark: #5d53bf;
+      --peach: #ffb89e;
+      --mint: #a9ded1;
+      --line: rgba(69, 61, 112, .12);
+      --shadow: 0 18px 55px rgba(76, 60, 120, .12);
+      --radius: 28px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      line-height: 1.6;
+    }
+    button { font: inherit; }
+    .app-shell { min-height: 100vh; overflow: hidden; position: relative; }
+    .orb { position: fixed; border-radius: 50%; filter: blur(2px); pointer-events: none; z-index: 0; opacity: .65; }
+    .orb.one { width: 340px; height: 340px; background: #ffe0ce; top: -110px; right: -80px; }
+    .orb.two { width: 260px; height: 260px; background: #d9e9ff; bottom: -95px; left: -90px; }
+    .screen { width: min(100%, 1040px); margin: 0 auto; padding: 32px 22px 48px; position: relative; z-index: 1; }
+    .screen.hidden { display: none; }
+    .hero {
+      min-height: calc(100vh - 80px);
+      display: grid;
+      place-items: center;
+      text-align: center;
+    }
+    .hero-inner { width: min(680px, 100%); animation: floatIn .65s ease both; }
+    .eyebrow { color: var(--primary-dark); font-size: .86rem; letter-spacing: .14em; font-weight: 700; margin: 0 0 16px; }
+    h1 { margin: 0; font-size: clamp(2.25rem, 7vw, 4.7rem); line-height: 1.12; letter-spacing: -.05em; }
+    .hero p { color: var(--muted); margin: 22px auto 30px; max-width: 540px; font-size: clamp(1rem, 2.6vw, 1.16rem); }
+    .mini-note { display: inline-flex; align-items: center; gap: 8px; color: #6e6783; background: rgba(255,255,255,.7); border: 1px solid var(--line); padding: 8px 14px; border-radius: 999px; font-size: .86rem; }
+    .mini-note::before { content: "✦"; color: var(--peach); }
+    .btn {
+      border: 0; border-radius: 999px; padding: 14px 26px; cursor: pointer; transition: transform .18s ease, box-shadow .18s ease, background .18s ease; font-weight: 700;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0) scale(.98); }
+    .btn-primary { color: white; background: linear-gradient(135deg, var(--primary), #a27eea); box-shadow: 0 12px 25px rgba(127,117,221,.28); }
+    .btn-secondary { color: var(--primary-dark); background: #f0edff; }
+    .btn-ghost { color: var(--muted); background: transparent; border: 1px solid var(--line); }
+    .feature-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 34px; }
+    .feature { background: rgba(255,255,255,.63); border: 1px solid var(--line); padding: 9px 13px; border-radius: 14px; color: #726b81; font-size: .88rem; }
+
+    .quiz-header { position: sticky; top: 0; z-index: 5; padding: 10px 0 18px; background: linear-gradient(var(--bg) 72%, rgba(255,250,245,0)); backdrop-filter: blur(8px); }
+    .quiz-top { display: flex; justify-content: space-between; gap: 18px; align-items: center; color: var(--muted); font-size: .9rem; }
+    .counter strong { color: var(--ink); font-size: 1.15rem; }
+    .progress-track { height: 9px; margin-top: 12px; background: #eeeaf8; border-radius: 999px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 2.5%; border-radius: inherit; background: linear-gradient(90deg, var(--primary), var(--peach)); transition: width .35s ease; }
+    .question-card { background: var(--paper); border: 1px solid rgba(255,255,255,.9); border-radius: var(--radius); padding: clamp(22px, 5vw, 48px); box-shadow: var(--shadow); animation: cardIn .38s ease both; }
+    .question-kicker { color: var(--primary); font-size: .84rem; font-weight: 800; letter-spacing: .12em; }
+    .question-title { margin: 12px 0 26px; font-size: clamp(1.4rem, 4vw, 2rem); line-height: 1.42; letter-spacing: -.02em; }
+    .options { display: grid; gap: 13px; }
+    .option {
+      width: 100%; text-align: left; display: flex; gap: 13px; align-items: flex-start; cursor: pointer; border: 1px solid var(--line); background: rgba(255,255,255,.68); border-radius: 18px; padding: 15px 16px; color: var(--ink); transition: border .18s ease, background .18s ease, transform .18s ease, box-shadow .18s ease;
+    }
+    .option:hover { transform: translateX(3px); border-color: rgba(127,117,221,.46); }
+    .option.selected { border-color: var(--primary); background: #f2efff; box-shadow: 0 8px 22px rgba(127,117,221,.12); }
+    .option-mark { flex: 0 0 28px; width: 28px; height: 28px; border-radius: 10px; display: grid; place-items: center; color: #77708c; background: #f2eff7; font-weight: 800; font-size: .9rem; }
+    .option.selected .option-mark { color: white; background: var(--primary); }
+    .option-copy { flex: 1; }
+    .option-title { font-weight: 700; margin-bottom: 2px; }
+    .option-sub { color: var(--muted); font-size: .9rem; }
+    .quiz-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 22px; }
+    .quiz-actions .right { display: flex; gap: 10px; margin-left: auto; }
+    .tip { text-align: center; color: var(--muted); font-size: .84rem; margin: 18px 0 0; }
+
+    .result-wrap { padding-top: 18px; }
+    .result-card { background: var(--paper); border: 1px solid rgba(255,255,255,.9); border-radius: 30px; box-shadow: var(--shadow); overflow: hidden; animation: cardIn .5s ease both; }
+    .result-head { padding: 36px clamp(22px, 6vw, 64px) 30px; position: relative; background: linear-gradient(135deg, #f2efff, #fff4ef); }
+    .result-head::after { content: "✦"; position: absolute; right: 7%; top: 24px; color: rgba(127,117,221,.38); font-size: 3rem; transform: rotate(14deg); }
+    .result-label { color: var(--primary-dark); font-size: .86rem; font-weight: 800; letter-spacing: .15em; }
+    .result-name { margin: 10px 0 7px; font-size: clamp(2.15rem, 8vw, 4.5rem); line-height: 1.1; letter-spacing: -.06em; }
+    .result-era { color: var(--muted); }
+    .slogan { display: inline-block; margin-top: 22px; padding: 9px 14px; border-radius: 999px; background: rgba(255,255,255,.78); color: #695f8d; font-weight: 700; font-size: .92rem; }
+    .result-body { padding: 28px clamp(22px, 6vw, 64px) 34px; }
+    .result-section { padding: 18px 0; border-bottom: 1px solid var(--line); }
+    .result-section:last-child { border-bottom: 0; }
+    .section-title { margin: 0 0 8px; font-size: 1rem; color: var(--primary-dark); }
+    .result-section p { margin: 0; color: #5e5969; font-size: 1.02rem; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
+    .tag { background: #f5f1f7; color: #716980; border-radius: 999px; padding: 6px 10px; font-size: .82rem; }
+    .result-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+    .share-tip { color: var(--muted); font-size: .84rem; margin-top: 15px; }
+    .footer-note { text-align: center; color: #9b94a4; font-size: .8rem; margin-top: 22px; }
+    .toast { position: fixed; z-index: 10; left: 50%; bottom: 25px; transform: translate(-50%, 18px); opacity: 0; pointer-events: none; background: #2f2a40; color: #fff; border-radius: 999px; padding: 10px 16px; font-size: .9rem; transition: all .24s ease; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    @keyframes floatIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes cardIn { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 560px) {
+      .screen { padding: 20px 14px 34px; }
+      .hero { min-height: calc(100vh - 40px); }
+      .question-card { border-radius: 22px; }
+      .quiz-actions { flex-direction: column-reverse; }
+      .quiz-actions .right { margin-left: 0; width: 100%; }
+      .quiz-actions .right .btn { flex: 1; }
+      .quiz-actions > .btn { width: 100%; }
+      .result-head { border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="orb one"></div><div class="orb two"></div>
+    <main>
+      <section id="homeScreen" class="screen hero">
+        <div class="hero-inner">
+          <div class="mini-note">不考历史知识，只测你的下意识</div>
+          <p class="eyebrow">A LITTLE SOUL QUIZ</p>
+          <h1>测一测｜你的灵魂<br>对应哪位古代人物</h1>
+          <p>40 个生活化选择题，捕捉你那些“没多想就会这样做”的瞬间。做完即出结果，看看谁的气质和你最像。</p>
+          <button class="btn btn-primary" id="startBtn">开始测试 <span aria-hidden="true">→</span></button>
+          <div class="feature-row" aria-label="测试特点">
+            <span class="feature">约 3 分钟</span><span class="feature">40 道单选</span><span class="feature">支持重测</span><span class="feature">结果可截图</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="quizScreen" class="screen hidden" aria-live="polite">
+        <header class="quiz-header">
+          <div class="quiz-top"><span>你的直觉，比你想象中更会讲故事</span><span class="counter"><strong id="currentNum">1</strong> / 40</span></div>
+          <div class="progress-track" aria-label="答题进度"><div id="progressBar" class="progress-bar"></div></div>
+        </header>
+        <div id="questionCard" class="question-card"></div>
+      </section>
+
+      <section id="resultScreen" class="screen hidden result-wrap">
+        <div id="resultCard" class="result-card"></div>
+        <p class="footer-note">本测试只抓取气质与行事风格，历史人物不等于单一标签。</p>
+      </section>
+    </main>
+    <div id="toast" class="toast" role="status"></div>
+  </div>
+
+  <script>
+    const dimensions = ['谋略', '勇气', '共情', '创造', '自律', '自由', '领导', '洒脱'];
+    const questions = [
+      { q: '临时多出一小时空档，你会下意识？', a: [['把待办拆成几步，顺手清掉', ['自律', '谋略']], ['约一个很久没见的人，聊到哪算哪', ['共情', '洒脱']], ['去逛一条没走过的街，看看会遇到什么', ['自由', '创造']], ['找个安静角落，把脑子里的计划重新排一遍', ['谋略', '自律']]] },
+      { q: '群聊里突然冷场，你通常会？', a: [['抛一个轻松的脑洞，先让大家笑起来', ['创造', '洒脱']], ['不急着接话，等真正有意思的点出现', ['谋略', '自由']], ['私聊某个人问问是不是发生了什么', ['共情', '自律']], ['直接把话题带到一个大家都能参与的方向', ['领导', '勇气']]] },
+      { q: '点外卖时遇到“本店新品”，你的第一反应是？', a: [['稳妥起见，还是点熟悉的那份', ['自律', '谋略']], ['看评价里的细节，研究完再决定', ['谋略', '创造']], ['今天就试试，踩雷也算收获', ['自由', '勇气']], ['问问朋友，谁吃过谁来给建议', ['共情', '洒脱']]] },
+      { q: '朋友临时说“我有点烦”，你会？', a: [['先陪着，不急着给答案', ['共情', '洒脱']], ['帮他把事情拆开，找出最能先做的一步', ['谋略', '领导']], ['讲个自己的糗事，让气氛松一点', ['创造', '共情']], ['拉他出门走走，换个场景再说', ['自由', '勇气']]] },
+      { q: '旅行计划被天气打乱，你会？', a: [['马上查备选方案，把损失降到最低', ['谋略', '自律']], ['既然来了，就跟着天气玩出新路线', ['自由', '创造']], ['先看同行的人想怎么安排', ['共情', '洒脱']], ['拍板一个方向，大家跟我走就好', ['领导', '勇气']]] },
+      { q: '开会时有人提出一个看似离谱的点子，你会？', a: [['先问清楚它解决了什么问题', ['谋略', '自律']], ['脑内立刻接着往下想，补出更多可能', ['创造', '自由']], ['观察大家的反应，再决定要不要接话', ['共情', '谋略']], ['直接说“试一小步看看”，让它落地', ['勇气', '领导']]] },
+      { q: '你收到一条语气不太对的消息，通常会？', a: [['回看几遍，确认自己有没有理解错', ['谋略', '共情']], ['先放一放，等情绪过去再回', ['自律', '洒脱']], ['直接问“你是不是有点不开心？”', ['勇气', '共情']], ['用一个轻松表情试探一下', ['创造', '洒脱']]] },
+      { q: '排队时前面的人突然离开，你会？', a: [['安静等着，顺便观察队伍变化', ['自律', '洒脱']], ['问清楚是不是还回来，避免误会', ['勇气', '共情']], ['抓住空档去做另一件小事', ['自由', '谋略']], ['和旁边的人聊两句，时间就过去了', ['共情', '创造']]] },
+      { q: '搬家整理旧物时，你最容易被什么留下？', a: [['一张写着当时心情的小纸条', ['共情', '创造']], ['一件“以后也许用得上”的工具', ['自律', '谋略']], ['一件能代表某段冒险的纪念物', ['勇气', '自由']], ['一本没读完但总觉得会读完的书', ['创造', '洒脱']]] },
+      { q: '朋友们争论去哪家店，你更像？', a: [['把大家的需求列出来，找个交集', ['谋略', '领导']], ['“都行”，最后跟着最有兴致的人', ['洒脱', '共情']], ['提一家没去过的，少数服从多数', ['自由', '创造']], ['直接选一家，到了再看心情', ['勇气', '领导']]] },
+      { q: '遇到一个很难的任务，你第一步会？', a: [['先找范例和规律，搞懂它的骨架', ['谋略', '自律']], ['先做最小版本，边做边修', ['勇气', '创造']], ['找人聊聊，看能不能换个角度', ['共情', '自由']], ['给自己定一个仪式感，进入状态再说', ['自律', '洒脱']]] },
+      { q: '你在社交场合的“充电方式”是？', a: [['和一两个聊得深的人待着', ['共情', '自由']], ['主动认识新面孔，听不同故事', ['勇气', '创造']], ['找个角落观察，偶尔加入话题', ['谋略', '洒脱']], ['把大家组织起来玩一个小游戏', ['领导', '创造']]] },
+      { q: '看到一则让人不舒服的新闻，你会？', a: [['先查来源，不让情绪替我下结论', ['谋略', '自律']], ['很快代入当事人，心里跟着难受', ['共情', '勇气']], ['转发给信任的人，想听听他们怎么想', ['共情', '自由']], ['把它变成一个提醒，记住以后如何避开类似事', ['自律', '领导']]] },
+      { q: '你更愿意把钱花在？', a: [['能让日常更顺手的东西', ['自律', '谋略']], ['一场说走就走的体验', ['自由', '勇气']], ['和重要的人共享的一顿饭', ['共情', '洒脱']], ['能激发灵感的新玩意儿', ['创造', '自由']]] },
+      { q: '临近截止时间，你通常会？', a: [['提前留出缓冲，最后只做检查', ['自律', '谋略']], ['灵感一到就爆发式完成', ['创造', '勇气']], ['找搭档互相盯一下，效率更高', ['领导', '共情']], ['接受不完美，先交出能用的版本', ['洒脱', '勇气']]] },
+      { q: '你在陌生城市迷路时？', a: [['打开地图，按路标一步步校准', ['谋略', '自律']], ['凭感觉走，顺便探索附近', ['自由', '洒脱']], ['找路人问清楚，再确认一遍', ['共情', '勇气']], ['把迷路当成故事素材，拍照记录', ['创造', '洒脱']]] },
+      { q: '一件事反复失败，你会？', a: [['复盘变量，换一个更聪明的办法', ['谋略', '自律']], ['休息一下，再用更猛的劲儿试一次', ['勇气', '洒脱']], ['找懂行的人请教，少走弯路', ['共情', '谋略']], ['先换个目标，让自己重新获得手感', ['自由', '创造']]] },
+      { q: '朋友送你一件不太合心意的礼物，你会？', a: [['认真收好，记住对方花的心思', ['共情', '自律']], ['直接说喜欢的点，给下次留下线索', ['勇气', '共情']], ['先开心使用，慢慢找到它的用法', ['洒脱', '创造']], ['思考怎么改造它，让它变成自己的风格', ['创造', '自由']]] },
+      { q: '周末突然空出来，你偏向？', a: [['把房间和生活理顺，再安心玩', ['自律', '洒脱']], ['约人去做一件平时不敢做的事', ['勇气', '自由']], ['窝在喜欢的地方，读点东西发会儿呆', ['创造', '自由']], ['看大家的安排，临时加入最有趣的局', ['共情', '洒脱']]] },
+      { q: '有人把功劳都揽走了，你会？', a: [['先保留证据，找合适的时机说明事实', ['谋略', '自律']], ['当场说清楚，不让自己被隐身', ['勇气', '领导']], ['先想想对方是不是也有难处', ['共情', '洒脱']], ['不纠缠，把下一次做得更漂亮', ['自由', '创造']]] },
+      { q: '你会被哪种店铺招牌吸引？', a: [['“老客都知道的那家”', ['自律', '洒脱']], ['“今日限定，错过要等下次”', ['勇气', '自由']], ['“老板会讲故事的小店”', ['共情', '创造']], ['“看不懂但很有设计感”', ['创造', '自由']]] },
+      { q: '临时要在众人面前发言，你会？', a: [['先在脑中搭一个三点结构', ['谋略', '自律']], ['想到哪儿说到哪儿，气氛最重要', ['洒脱', '勇气']], ['先观察听众，再调整表达方式', ['共情', '谋略']], ['把它当作一次舞台，讲出自己的风格', ['领导', '创造']]] },
+      { q: '你发现朋友悄悄删掉了社交动态，第一反应？', a: [['尊重他的空间，等他主动提起', ['洒脱', '共情']], ['发一句“我在”，让他知道有人接住', ['共情', '勇气']], ['从最近的细节里推测发生了什么', ['谋略', '共情']], ['分享一个自己的小低谷，给他一个台阶', ['创造', '共情']]] },
+      { q: '做决定时最让你安心的是？', a: [['信息足够，风险可控', ['谋略', '自律']], ['心里有一股“就它了”的笃定', ['勇气', '自由']], ['身边重要的人也觉得舒服', ['共情', '领导']], ['这个选择很像我，哪怕别人不理解', ['创造', '自由']]] },
+      { q: '你更容易因为哪种细节心动？', a: [['一个人把答应的事默默做到', ['自律', '共情']], ['有人在关键时刻站出来', ['勇气', '领导']], ['一句只有你们懂的暗号', ['共情', '创造']], ['一个让日常突然变有趣的小巧思', ['创造', '洒脱']]] },
+      { q: '计划表被打乱时，你内心最像？', a: [['先重排优先级，秩序感不能丢', ['自律', '谋略']], ['太好了，终于可以随机应变', ['自由', '洒脱']], ['看一起做事的人会不会焦虑', ['共情', '领导']], ['把意外当成新题目，看看能玩出什么', ['创造', '勇气']]] },
+      { q: '在团队里，你自然会站到哪个位置？', a: [['把复杂事情理出头绪的人', ['谋略', '自律']], ['关键时刻顶上去的人', ['勇气', '领导']], ['让每个人都觉得被看见的人', ['共情', '领导']], ['不断冒出新点子的人', ['创造', '自由']]] },
+      { q: '你收到一份“没有署名”的帮助，会？', a: [['记在心里，之后找机会回到对方身上', ['自律', '共情']], ['想办法查出是谁，认真道谢', ['勇气', '共情']], ['把这份善意继续传下去', ['洒脱', '领导']], ['觉得世界很浪漫，默默开心很久', ['创造', '自由']]] },
+      { q: '如果今天可以暂停一个小时，你会？', a: [['把一个拖延已久的小目标推进一点', ['自律', '勇气']], ['去见一个想念的人', ['共情', '自由']], ['什么都不安排，让脑子自由漫游', ['洒脱', '创造']], ['研究一个一直好奇但没空碰的主题', ['谋略', '创造']]] },
+      { q: '有人向你借东西迟迟不还，你更可能？', a: [['礼貌提醒，顺便约定一个明确时间', ['自律', '共情']], ['直接说清楚，这东西我现在要用', ['勇气', '领导']], ['算了，东西不值得破坏关系', ['洒脱', '共情']], ['想个有趣的方式提醒，让对方不尴尬', ['创造', '洒脱']]] },
+      { q: '你看到一张很有感觉的照片，会？', a: [['放进收藏夹，以后慢慢研究它为什么好看', ['谋略', '创造']], ['立刻发给最懂你的人', ['共情', '洒脱']], ['想办法去到照片里的地方', ['自由', '勇气']], ['顺手拍一张自己的版本', ['创造', '自由']]] },
+      { q: '你更相信哪种“运气”？', a: [['准备够久之后，刚好遇到机会', ['自律', '谋略']], ['敢下注之后，路会自己出现', ['勇气', '自由']], ['有人愿意在关键处拉你一把', ['共情', '领导']], ['灵感和巧合碰在一起的那一刻', ['创造', '洒脱']]] },
+      { q: '面对一个规则，你会？', a: [['先弄懂它，再在范围内做到最好', ['自律', '谋略']], ['找到它的边界，看看能不能更灵活', ['自由', '创造']], ['考虑它会不会让别人为难', ['共情', '领导']], ['如果不合理，就提出一个更好的版本', ['勇气', '领导']]] },
+      { q: '你和人产生分歧时，最常做的是？', a: [['把事实和感受分开，慢慢说', ['谋略', '共情']], ['先把自己的底线讲明白', ['勇气', '自律']], ['给彼此留点余地，过后再看', ['洒脱', '自由']], ['换个比喻或例子，让对方看见我的角度', ['创造', '共情']]] },
+      { q: '哪种夸奖最容易让你记很久？', a: [['“你做事很稳，交给你我放心”', ['自律', '领导']], ['“你在关键时刻真的很勇敢”', ['勇气', '自由']], ['“和你在一起，我可以做自己”', ['共情', '洒脱']], ['“你总能把普通日子过出新花样”', ['创造', '自由']]] },
+      { q: '如果把你的生活拍成一部片子，你希望镜头更多是？', a: [['伏笔和细节，回头看才发现早有安排', ['谋略', '自律']], ['高光和转折，下一秒永远猜不到', ['勇气', '自由']], ['并肩同行，人与人的连接很动人', ['共情', '领导']], ['奇思妙想，现实里藏着一点魔法', ['创造', '洒脱']]] },
+      { q: '事情告一段落后，你会怎么庆祝？', a: [['把经验记下来，为下一次做准备', ['自律', '谋略']], ['去做一件平时不敢做的事', ['勇气', '自由']], ['约重要的人吃顿饭，好好说声谢谢', ['共情', '洒脱']], ['给自己一个下午，随心所欲地玩', ['创造', '洒脱']]] },
+      { q: '睡前突然想起明天有件事没安排，你会？', a: [['立刻写进备忘录，顺便排好时间', ['自律', '谋略']], ['先睡，明天醒来再说也来得及', ['洒脱', '自由']], ['发消息和相关的人确认一下，免得彼此落空', ['共情', '领导']], ['脑内把它想成一场新挑战，越想越有劲', ['勇气', '创造']]] },
+      { q: '当别人问“你到底想要什么”，你更接近？', a: [['一个能掌控节奏、持续变好的生活', ['自律', '谋略']], ['一条自己选的路，哪怕没人走过', ['自由', '勇气']], ['一群真诚相待、彼此托底的人', ['共情', '领导']], ['不断创造、不断发现新惊喜的日子', ['创造', '洒脱']]] },
+      { q: '最后一道：你最喜欢哪种“厉害”？', a: [['静静把复杂事做成的人', ['谋略', '自律']], ['在风浪里仍敢往前的人', ['勇气', '领导']], ['让身边的人变得更好的人', ['共情', '领导']], ['永远保留好奇和想象力的人', ['创造', '自由']]] }
+    ];
+
+    const profiles = [
+      { name: '诸葛亮', era: '三国 · 智谋型', weights: { 谋略: 1.35, 自律: 1.15, 领导: .8, 共情: .35 }, slogan: '“我的温柔有章法，我的认真会发光。”', why: '你习惯先看全局，再落下一步。别人还在被信息推着走时，你已经默默把线索串好了。你不是喜欢控制一切，而是希望重要的事有准备、重要的人有退路。', fun: '隐藏特质：低调的“备份方案收藏家”。彩蛋：你说“都可以”的时候，脑内通常已经排好了 A、B、C 三套方案。', tags: ['清醒布局', '可靠担当', '细节控'] },
+      { name: '李白', era: '唐代 · 自由型', weights: { 自由: 1.35, 创造: 1.1, 洒脱: 1.05, 勇气: .55 }, slogan: '“不按剧本走，也能把日子写成诗。”', why: '你对生活的感受力很强，路边的风、临时的邀约、一个突然冒出的念头，都可能成为你的一次小冒险。你不是逃避规划，而是相信真正的好故事总会留一点即兴。', fun: '隐藏特质：自带“把普通日子拍成电影”的滤镜。彩蛋：你嘴上说随便逛逛，最后常常带着一段新故事回家。', tags: ['灵感体质', '松弛感', '即兴玩家'] },
+      { name: '苏轼', era: '北宋 · 松弛型', weights: { 洒脱: 1.35, 共情: .95, 创造: .9, 自由: .75 }, slogan: '“人生自有风味，先把今天过好。”', why: '你有一种很难得的能力：事情来了就接住，生活变味了就换个吃法。你看得见现实的褶皱，却不愿把自己困在褶皱里，总能给身边人一点轻松的空气。', fun: '隐藏特质：情绪里的“万能调味师”。彩蛋：你说“没事，吃点好的”，往往真的能把一群人的心情救回来。', tags: ['高段位松弛', '人间清醒', '会生活'] },
+      { name: '花木兰', era: '南北朝 · 勇气型', weights: { 勇气: 1.35, 自律: .95, 领导: .9, 共情: .65 }, slogan: '“先把该做的事做好，再让世界看见。”', why: '你不太爱把勇敢挂在嘴边，但关键时刻总会站出来。你有自己的判断，也有对身边人的责任感；真正推着你往前走的，常常是一句“这件事总得有人来做”。', fun: '隐藏特质：低调但稳定的“关键时刻顶上型选手”。彩蛋：平时最像观众，最后却经常自动切到主角视角。', tags: ['靠谱行动派', '外柔内刚', '关键先生'] },
+      { name: '曹操', era: '三国 · 破局型', weights: { 领导: 1.3, 谋略: 1.05, 勇气: .9, 自由: .5 }, slogan: '“局面复杂没关系，我来开一条路。”', why: '你擅长在混乱里抓住真正重要的变量，敢做决定，也能承担决定之后的重量。你不是永远正确，但你很少让犹豫替你生活，行动本身就是你的答案。', fun: '隐藏特质：自带“临场指挥台”。彩蛋：大家还在说“怎么办”，你已经开始分配任务并想好庆功吃什么。', tags: ['破局脑', '决断力', '场面担当'] },
+      { name: '王阳明', era: '明代 · 笃行型', weights: { 自律: 1.25, 勇气: 1.05, 谋略: .85, 共情: .6 }, slogan: '“想明白，更要做出来。”', why: '你不满足于“懂了”，更在意能不能把想法变成真实的改变。你的稳定感来自内在标准，而不是别人的掌声；越是复杂的时候，越能靠自己把方向找回来。', fun: '隐藏特质：温和外表下的“行动引擎”。彩蛋：你最常说的“先试试看”，通常意味着已经准备好了七成。', tags: ['知行合一', '内核稳定', '长期主义'] },
+      { name: '李清照', era: '宋代 · 细腻型', weights: { 共情: 1.25, 创造: 1.05, 洒脱: .7, 谋略: .5 }, slogan: '“我感受得深，也活得很清醒。”', why: '你对情绪、关系和那些一闪而过的细节格外敏锐。你不是想太多，而是看见了别人容易略过的部分；这份细腻让你既懂得自处，也很会珍惜真正的连接。', fun: '隐藏特质：生活里的“氛围侦探”。彩蛋：别人只说“还行”，你已经从标点和语气里听出了完整剧情。', tags: ['高感受力', '氛围捕手', '清醒浪漫'] },
+      { name: '韩信', era: '汉代 · 逆风型', weights: { 谋略: 1.2, 勇气: 1.1, 自由: .8, 自律: .7 }, slogan: '“暂时的安静，是为了下一次漂亮出手。”', why: '你能忍住一时的急，也能在机会出现时迅速出手。你不太在意表面输赢，更在意长期的牌面；那些看起来绕远的路，常常是你在积累真正的底气。', fun: '隐藏特质：耐心和爆发力同时在线。彩蛋：你不是没脾气，只是在等一个“值得出手”的时机。', tags: ['逆风翻盘', '耐心蓄力', '战术感'] },
+      { name: '陶渊明', era: '东晋 · 自在型', weights: { 自由: 1.25, 洒脱: 1.15, 自律: .65, 共情: .55 }, slogan: '“按自己的节奏生活，本身就是本事。”', why: '你很清楚什么样的热闹值得靠近，什么样的喧嚣可以转身。你不急着证明自己，却能把小日子过得有质感；你的“随心”背后，其实有很坚定的边界。', fun: '隐藏特质：低调的“生活美学家”。彩蛋：你说想躺平，通常只是想把时间还给真正重要的事。', tags: ['边界感', '低耗能社交', '自得其乐'] },
+      { name: '岳飞', era: '南宋 · 守护型', weights: { 自律: 1.2, 领导: 1.1, 勇气: .95, 共情: .7 }, slogan: '“认真不是紧绷，是我对重要之事的回应。”', why: '你对承诺和责任有很强的感受力，答应过的事会放在心上。你不一定最会表达，但会用持续、可靠的行动给人安全感，关键时刻尤其让人想把后背交给你。', fun: '隐藏特质：团队里的“定海神针”。彩蛋：当别人开始慌，你会下意识先把最基础、最该做的那一步做好。', tags: ['责任感', '稳定输出', '守护力'] },
+      { name: '鲁班', era: '春秋战国 · 巧思型', weights: { 创造: 1.35, 谋略: .9, 自由: .9, 自律: .55 }, slogan: '“世界有点卡？那就换个方法。”', why: '你对“怎么能更好玩、更顺手”有天然雷达。遇到问题时，你很少只接受现成答案，总想试试别的角度；你的聪明不爱炫耀，却总能让生活突然变方便。', fun: '隐藏特质：日常里的“脑洞工程师”。彩蛋：你拆快递、整理桌面，最后常常会顺手发明一个新收纳法。', tags: ['巧思不断', '实用浪漫', '解决问题'] },
+      { name: '张良', era: '汉代 · 智隐型', weights: { 谋略: 1.3, 共情: .8, 自律: .85, 洒脱: .55 }, slogan: '“真正的高手，知道什么时候把话说少。”', why: '你擅长观察、等待和在关键处给出一句有分量的话。你不需要一直站在聚光灯下，反而更享受把局面看懂、把机会留给最合适的时机。', fun: '隐藏特质：安静但很有影响力。彩蛋：群里最少发言的人，常常是大家最后会来问意见的人。', tags: ['洞察力', '恰到好处', '幕后高手'] }
+    ];
+
+    const state = { index: 0, answers: [], scores: Object.fromEntries(dimensions.map(d => [d, 0])) };
+    const homeScreen = document.getElementById('homeScreen');
+    const quizScreen = document.getElementById('quizScreen');
+    const resultScreen = document.getElementById('resultScreen');
+    const questionCard = document.getElementById('questionCard');
+    const currentNum = document.getElementById('currentNum');
+    const progressBar = document.getElementById('progressBar');
+    const toast = document.getElementById('toast');
+
+    function showScreen(screen) {
+      [homeScreen, quizScreen, resultScreen].forEach(s => s.classList.add('hidden'));
+      screen.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function toastMsg(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastMsg.timer);
+      toastMsg.timer = setTimeout(() => toast.classList.remove('show'), 1500);
+    }
+    function renderQuestion() {
+      const item = questions[state.index];
+      const selected = state.answers[state.index];
+      currentNum.textContent = state.index + 1;
+      progressBar.style.width = ((state.index + 1) / questions.length * 100) + '%';
+      questionCard.innerHTML = `
+        <div class="question-kicker">QUESTION ${String(state.index + 1).padStart(2, '0')}</div>
+        <h2 class="question-title">${item.q}</h2>
+        <div class="options">
+          ${item.a.map((opt, i) => `<button class="option ${selected === i ? 'selected' : ''}" data-index="${i}" type="button">
+            <span class="option-mark">${String.fromCharCode(65 + i)}</span>
+            <span class="option-copy"><span class="option-title">${opt[0]}</span><span class="option-sub">凭第一反应选，不用想太久</span></span>
+          </button>`).join('')}
+        </div>
+        <div class="quiz-actions">
+          <button class="btn btn-ghost" id="prevBtn" type="button" ${state.index === 0 ? 'disabled' : ''}>← 上一题</button>
+          <div class="right"><button class="btn btn-primary" id="nextBtn" type="button">${state.index === questions.length - 1 ? '查看我的结果' : '下一题 →'}</button></div>
+        </div>
+        <p class="tip">选完会自动记住答案，随时可以返回修改</p>`;
+      questionCard.querySelectorAll('.option').forEach(btn => btn.addEventListener('click', () => selectOption(Number(btn.dataset.index))));
+      questionCard.querySelector('#prevBtn').addEventListener('click', () => { if (state.index > 0) { state.index--; renderQuestion(); } });
+      questionCard.querySelector('#nextBtn').addEventListener('click', nextQuestion);
+    }
+    function selectOption(index) {
+      state.answers[state.index] = index;
+      questionCard.querySelectorAll('.option').forEach((btn, i) => btn.classList.toggle('selected', i === index));
+      toastMsg('已记下你的第一反应 ✓');
+    }
+    function nextQuestion() {
+      if (state.answers[state.index] === undefined) { toastMsg('先选一个最像你的选项吧'); return; }
+      if (state.index < questions.length - 1) { state.index++; renderQuestion(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      else showResult();
+    }
+    function calculateScores() {
+      state.scores = Object.fromEntries(dimensions.map(d => [d, 0]));
+      state.answers.forEach((answerIndex, qIndex) => {
+        questions[qIndex].a[answerIndex][1].forEach((dim, i) => { state.scores[dim] += i === 0 ? 1.2 : .75; });
+      });
+    }
+    function showResult() {
+      calculateScores();
+      const ranked = profiles.map(profile => ({ profile, score: Object.entries(profile.weights).reduce((sum, [dim, weight]) => sum + (state.scores[dim] || 0) * weight, 0) + Math.random() * .08 })).sort((a, b) => b.score - a.score);
+      const winner = ranked[0].profile;
+      document.getElementById('resultCard').innerHTML = `
+        <div class="result-head"><div class="result-label">你的本命历史人物</div><h1 class="result-name">${winner.name}</h1><div class="result-era">${winner.era}</div><div class="slogan">${winner.slogan}</div></div>
+        <div class="result-body">
+          <section class="result-section"><h2 class="section-title">为什么是你</h2><p>${winner.why}</p></section>
+          <section class="result-section"><h2 class="section-title">你的隐藏特质 & 小彩蛋</h2><p>${winner.fun}</p><div class="tags">${winner.tags.map(t => `<span class="tag"># ${t}</span>`).join('')}</div></section>
+          <div class="result-actions"><button class="btn btn-primary" id="restartBtn" type="button">再测一次 ↻</button><button class="btn btn-secondary" id="copyBtn" type="button">复制结果文案</button></div>
+          <p class="share-tip">把这句发给朋友：我测出来是「${winner.name}」，你呢？</p>
+        </div>`;
+      document.getElementById('restartBtn').addEventListener('click', startTest);
+      document.getElementById('copyBtn').addEventListener('click', () => copyResult(winner));
+      showScreen(resultScreen);
+    }
+    async function copyResult(winner) {
+      const text = `我测出来是「${winner.name}」！${winner.slogan} 你测出来是谁？`;
+      try { await navigator.clipboard.writeText(text); toastMsg('结果文案已复制，去分享吧 ✨'); }
+      catch { toastMsg('复制失败，可以长按上面的结果文字分享'); }
+    }
+    function startTest() {
+      state.index = 0; state.answers = []; state.scores = Object.fromEntries(dimensions.map(d => [d, 0]));
+      showScreen(quizScreen); renderQuestion();
+    }
+    document.getElementById('startBtn').addEventListener('click', startTest);
+  </script>
+</body>
+</html>
